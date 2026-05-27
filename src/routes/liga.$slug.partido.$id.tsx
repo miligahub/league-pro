@@ -1,6 +1,8 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { matches } from "@/lib/mock-data";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import { TeamBadge } from "@/components/league/TeamBadge";
+import { matchDetailQuery } from "@/lib/league-data";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export const Route = createFileRoute("/liga/$slug/partido/$id")({
   component: Partido,
@@ -8,8 +10,30 @@ export const Route = createFileRoute("/liga/$slug/partido/$id")({
 
 function Partido() {
   const { slug, id } = Route.useParams();
-  const m = matches.find((x) => x.id === id);
-  if (!m) throw notFound();
+  const { data, isLoading } = useQuery(matchDetailQuery(id));
+
+  if (isLoading) {
+    return (
+      <div className="max-w-3xl mx-auto space-y-4">
+        <Skeleton className="h-4 w-32" />
+        <Skeleton className="h-56 rounded-2xl" />
+        <Skeleton className="h-40 rounded-xl" />
+      </div>
+    );
+  }
+
+  if (!data || !data.match) {
+    return (
+      <div className="max-w-3xl mx-auto text-center py-16">
+        <h2 className="font-display text-2xl font-semibold">Partido no encontrado</h2>
+        <Link to="/liga/$slug/calendario" params={{ slug }} className="mt-4 inline-block text-sm text-primary hover:underline">
+          ← Volver al calendario
+        </Link>
+      </div>
+    );
+  }
+
+  const m = data.match;
   const finished = m.status === "finished";
 
   return (
@@ -57,15 +81,24 @@ function Partido() {
 
       <div className="mt-8">
         <h3 className="font-display font-semibold mb-3">Eventos del partido</h3>
-        {finished ? (
+        {data.events.length ? (
           <div className="rounded-xl border border-border bg-card divide-y divide-border/60">
-            <Event minute={12} team={m.home} player="Diego Ramírez" type="goal" />
-            <Event minute={34} team={m.away} player="Luis Hernández" type="yellow_card" />
-            <Event minute={58} team={m.home} player="Andrés Mora" type="goal" />
-            <Event minute={72} team={m.away} player="Pedro Solís" type="goal" />
+            {data.events.map((ev) => {
+              const team = ev.team_id ? data.teamMap.get(ev.team_id) : undefined;
+              const player = ev.player_id ? data.playerMap.get(ev.player_id) : undefined;
+              return (
+                <Event
+                  key={ev.id}
+                  minute={ev.minute ?? 0}
+                  team={team}
+                  player={player?.name ?? "—"}
+                  type={ev.type}
+                />
+              );
+            })}
           </div>
         ) : (
-          <EmptyState text="Los eventos aparecerán cuando inicie el partido." />
+          <EmptyState text={finished ? "No se registraron eventos en este partido." : "Los eventos aparecerán cuando inicie el partido."} />
         )}
       </div>
     </div>
@@ -83,7 +116,7 @@ function Event({ minute, team, player, type }: { minute: number; team: any; play
       <div className="w-10 text-right tabular text-sm text-muted-foreground">{minute}'</div>
       <div className="w-6 flex justify-center">{icons[type]}</div>
       <div className="flex-1 text-sm font-medium">{player}</div>
-      <TeamBadge team={team} size="sm" showName={false} />
+      {team && <TeamBadge team={team} size="sm" showName={false} />}
     </div>
   );
 }
