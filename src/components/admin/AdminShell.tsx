@@ -1,5 +1,7 @@
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import { Logo } from "@/components/brand/Logo";
+import { useAuth } from "@/hooks/useAuth";
+import { useAdminLeague } from "@/hooks/useAdminLeague";
 
 const nav: { to: any; label: string; icon: React.ReactNode }[] = [
   { to: "/admin/dashboard", label: "Dashboard", icon: <Icon path="M3 12 12 3l9 9M5 10v10h14V10" /> },
@@ -16,12 +18,26 @@ function Icon({ path }: { path: string }) {
 
 export function AdminSidebar() {
   const path = useRouterState({ select: (s) => s.location.pathname });
+  const router = useRouter();
+  const { signOut } = useAuth();
+  const { league, loading } = useAdminLeague();
+
+  const handleLogout = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    await signOut();
+    router.navigate({ to: "/admin/login" });
+  };
+
+  const leagueLabel = loading ? "Cargando liga…" : league?.name ?? "Sin liga asignada";
+
   return (
     <aside className="hidden md:flex flex-col w-60 shrink-0 border-r border-sidebar-border bg-sidebar text-sidebar-foreground">
       <div className="h-14 flex items-center px-4 border-b border-sidebar-border">
         <Logo to="/admin/dashboard" />
       </div>
-      <div className="px-3 py-4 text-[10px] uppercase tracking-widest text-muted-foreground">Liga Norte</div>
+      <div className="px-3 py-4 text-[10px] uppercase tracking-widest text-muted-foreground truncate">
+        {leagueLabel}
+      </div>
       <nav className="px-2 flex-1 space-y-0.5">
         {nav.map((n) => {
           const active = path.startsWith(n.to);
@@ -42,27 +58,52 @@ export function AdminSidebar() {
         })}
       </nav>
       <div className="p-3 border-t border-sidebar-border">
-        <Link to="/" className="flex items-center gap-3 px-3 py-2 rounded-lg text-xs text-muted-foreground hover:text-foreground transition">
+        <button
+          onClick={handleLogout}
+          className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs text-muted-foreground hover:text-foreground transition"
+        >
           <Icon path="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
           Cerrar sesión
-        </Link>
+        </button>
       </div>
     </aside>
   );
 }
 
 export function AdminTopbar({ title }: { title: string }) {
+  const { user } = useAuth();
+  const { league, role, loading } = useAdminLeague();
+
+  const initials = (user?.email ?? "??")
+    .split("@")[0]
+    .slice(0, 2)
+    .toUpperCase();
+
   return (
     <header className="h-14 border-b border-border flex items-center justify-between px-4 md:px-6 bg-background/80 backdrop-blur sticky top-0 z-30">
-      <div>
-        <h1 className="font-display text-base font-semibold">{title}</h1>
+      <div className="min-w-0">
+        <h1 className="font-display text-base font-semibold truncate">{title}</h1>
+        {!loading && league && (
+          <div className="text-[11px] text-muted-foreground truncate">
+            {league.name} · /{league.slug}{role && <span className="ml-1 text-primary">· {role}</span>}
+          </div>
+        )}
+        {!loading && !league && (
+          <div className="text-[11px] text-muted-foreground">No tienes una liga asignada todavía.</div>
+        )}
       </div>
       <div className="flex items-center gap-3">
-        <button className="text-xs text-muted-foreground hover:text-foreground px-3 py-1.5 rounded-md border border-border">
-          Ver liga pública →
-        </button>
+        {league && (
+          <Link
+            to="/liga/$slug"
+            params={{ slug: league.slug }}
+            className="text-xs text-muted-foreground hover:text-foreground px-3 py-1.5 rounded-md border border-border"
+          >
+            Ver liga pública →
+          </Link>
+        )}
         <div className="h-8 w-8 rounded-full bg-primary/20 ring-1 ring-primary/40 flex items-center justify-center text-xs font-semibold text-primary">
-          OR
+          {initials}
         </div>
       </div>
     </header>
