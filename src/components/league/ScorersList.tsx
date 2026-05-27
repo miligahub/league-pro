@@ -1,8 +1,17 @@
-import { scorers } from "@/lib/mock-data";
+import type { Scorer } from "@/lib/mock-data";
 import { TeamBadge } from "./TeamBadge";
 
-export function ScorersList({ limit }: { limit?: number }) {
-  const rows = [...scorers].sort((a, b) => b.goals - a.goals).slice(0, limit);
+export function ScorersList({ limit, scorers: scorersInput }: { limit?: number; scorers: Scorer[] }) {
+  const rows = [...scorersInput].sort((a, b) => b.goals - a.goals).slice(0, limit);
+
+  if (!rows.length) {
+    return (
+      <div className="rounded-xl border border-dashed border-border bg-card/50 px-6 py-10 text-center text-sm text-muted-foreground">
+        Aún no hay goleadores registrados.
+      </div>
+    );
+  }
+
   return (
     <div className="rounded-xl border border-border bg-card divide-y divide-border/60">
       {rows.map((s, i) => (

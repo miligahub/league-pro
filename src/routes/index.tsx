@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Logo } from "@/components/brand/Logo";
 import { StandingsTable } from "@/components/league/StandingsTable";
+import { standings as demoStandings } from "@/lib/mock-data";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -21,7 +22,7 @@ function Landing() {
           <nav className="hidden md:flex items-center gap-8 text-sm text-muted-foreground">
             <a href="#features" className="hover:text-foreground transition">Producto</a>
             <a href="#demo" className="hover:text-foreground transition">Demo</a>
-            <Link to="/liga/$slug" params={{ slug: "liga-norte" }} className="hover:text-foreground transition">Ligas</Link>
+            <Link to="/liga/$slug" params={{ slug: "demo" }} className="hover:text-foreground transition">Ligas</Link>
           </nav>
           <div className="flex items-center gap-2">
             <Link to="/admin/login" className="text-sm text-muted-foreground hover:text-foreground px-3 py-2">Iniciar sesión</Link>
@@ -56,7 +57,7 @@ function Landing() {
               <Link to="/admin/login" className="bg-primary text-primary-foreground font-medium px-5 py-3 rounded-lg hover:opacity-90 transition glow-primary">
                 Crear mi liga →
               </Link>
-              <Link to="/liga/$slug" params={{ slug: "liga-norte" }} className="border border-border-strong bg-card/50 backdrop-blur font-medium px-5 py-3 rounded-lg hover:bg-surface-elevated transition">
+              <Link to="/liga/$slug" params={{ slug: "demo" }} className="border border-border-strong bg-card/50 backdrop-blur font-medium px-5 py-3 rounded-lg hover:bg-surface-elevated transition">
                 Ver demo
               </Link>
             </div>
@@ -75,7 +76,7 @@ function Landing() {
                 <div className="flex-1 text-center text-xs text-muted-foreground tabular">cancha.app/liga/liga-norte/tabla</div>
               </div>
               <div className="p-4 md:p-6 bg-background">
-                <StandingsTable />
+                <StandingsTable rows={demoStandings} />
               </div>
             </div>
           </div>

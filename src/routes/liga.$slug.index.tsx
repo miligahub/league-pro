@@ -1,8 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { matches } from "@/lib/mock-data";
+import { useQuery } from "@tanstack/react-query";
 import { MatchCard } from "@/components/league/MatchCard";
 import { StandingsTable } from "@/components/league/StandingsTable";
 import { ScorersList } from "@/components/league/ScorersList";
+import { leagueBundleQuery, leagueScorersQuery } from "@/lib/league-data";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export const Route = createFileRoute("/liga/$slug/")({
   component: LeagueHome,
@@ -10,6 +12,10 @@ export const Route = createFileRoute("/liga/$slug/")({
 
 function LeagueHome() {
   const { slug } = Route.useParams();
+  const { data, isLoading } = useQuery(leagueBundleQuery(slug));
+  const scorersQ = useQuery(leagueScorersQuery(slug));
+
+  const matches = data?.matches ?? [];
   const upcoming = matches.filter((m) => m.status === "scheduled").slice(0, 3);
   const recent = matches.filter((m) => m.status === "finished").slice(0, 4);
 
@@ -19,14 +25,22 @@ function LeagueHome() {
         <section>
           <SectionTitle title="Próximos partidos" to={`/liga/${slug}/calendario`} />
           <div className="grid sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-3 mt-4">
-            {upcoming.map((m) => <MatchCard key={m.id} match={m} slug={slug} />)}
+            {isLoading
+              ? Array.from({ length: 2 }).map((_, i) => <Skeleton key={i} className="h-28 rounded-xl" />)
+              : upcoming.length
+                ? upcoming.map((m) => <MatchCard key={m.id} match={m} slug={slug} />)
+                : <EmptyMini text="No hay partidos programados." />}
           </div>
         </section>
 
         <section>
           <SectionTitle title="Últimos resultados" to={`/liga/${slug}/calendario`} />
           <div className="grid sm:grid-cols-2 gap-3 mt-4">
-            {recent.map((m) => <MatchCard key={m.id} match={m} slug={slug} />)}
+            {isLoading
+              ? Array.from({ length: 2 }).map((_, i) => <Skeleton key={i} className="h-28 rounded-xl" />)
+              : recent.length
+                ? recent.map((m) => <MatchCard key={m.id} match={m} slug={slug} />)
+                : <EmptyMini text="Aún no hay resultados." />}
           </div>
         </section>
       </div>
@@ -34,14 +48,26 @@ function LeagueHome() {
       <div className="space-y-8">
         <section>
           <SectionTitle title="Tabla general" to={`/liga/${slug}/tabla`} />
-          <div className="mt-4"><StandingsTable compact /></div>
+          <div className="mt-4">
+            {isLoading ? <Skeleton className="h-72 rounded-xl" /> : <StandingsTable compact rows={data?.standings ?? []} />}
+          </div>
         </section>
 
         <section>
           <SectionTitle title="Goleadores" to={`/liga/${slug}/goleadores`} />
-          <div className="mt-4"><ScorersList limit={5} /></div>
+          <div className="mt-4">
+            {scorersQ.isLoading ? <Skeleton className="h-60 rounded-xl" /> : <ScorersList limit={5} scorers={scorersQ.data ?? []} />}
+          </div>
         </section>
       </div>
+    </div>
+  );
+}
+
+function EmptyMini({ text }: { text: string }) {
+  return (
+    <div className="col-span-full rounded-xl border border-dashed border-border bg-card/50 px-4 py-6 text-center text-sm text-muted-foreground">
+      {text}
     </div>
   );
 }

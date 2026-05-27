@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { matches } from "@/lib/mock-data";
+import { useQuery } from "@tanstack/react-query";
 import { MatchCard } from "@/components/league/MatchCard";
+import { leagueBundleQuery } from "@/lib/league-data";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export const Route = createFileRoute("/liga/$slug/calendario")({
   component: Calendario,
@@ -8,6 +10,9 @@ export const Route = createFileRoute("/liga/$slug/calendario")({
 
 function Calendario() {
   const { slug } = Route.useParams();
+  const { data, isLoading } = useQuery(leagueBundleQuery(slug));
+  const matches = data?.matches ?? [];
+
   const byJornada = matches.reduce<Record<number, typeof matches>>((acc, m) => {
     (acc[m.jornada] ||= []).push(m);
     return acc;
@@ -20,6 +25,19 @@ function Calendario() {
         <h2 className="font-display text-2xl font-semibold">Calendario</h2>
         <p className="text-sm text-muted-foreground mt-1">Partidos por jornada del torneo.</p>
       </div>
+
+      {isLoading && (
+        <div className="grid sm:grid-cols-2 gap-3">
+          {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-28 rounded-xl" />)}
+        </div>
+      )}
+
+      {!isLoading && !jornadas.length && (
+        <div className="rounded-xl border border-dashed border-border bg-card/50 px-6 py-12 text-center text-sm text-muted-foreground">
+          No hay partidos programados todavía.
+        </div>
+      )}
+
       {jornadas.map((j) => (
         <section key={j}>
           <div className="flex items-center gap-3 mb-4">
