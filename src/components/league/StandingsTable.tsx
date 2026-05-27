@@ -1,8 +1,16 @@
-import { standings, computeStanding } from "@/lib/mock-data";
+import { computeStanding, type StandingRow } from "@/lib/mock-data";
 import { TeamBadge } from "./TeamBadge";
 
-export function StandingsTable({ compact = false }: { compact?: boolean }) {
-  const rows = standings.map(computeStanding).sort((a, b) => b.pts - a.pts || b.dg - a.dg || b.gf - a.gf);
+export function StandingsTable({ compact = false, rows: rowsInput }: { compact?: boolean; rows: StandingRow[] }) {
+  const rows = rowsInput.map(computeStanding).sort((a, b) => b.pts - a.pts || b.dg - a.dg || b.gf - a.gf);
+
+  if (!rows.length) {
+    return (
+      <div className="rounded-xl border border-dashed border-border bg-card/50 px-6 py-10 text-center text-sm text-muted-foreground">
+        Aún no hay equipos registrados en este torneo.
+      </div>
+    );
+  }
 
   return (
     <div className="overflow-hidden rounded-xl border border-border bg-card">
