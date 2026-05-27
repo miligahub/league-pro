@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Logo } from "@/components/brand/Logo";
 import { StandingsTable } from "@/components/league/StandingsTable";
+import { standings as demoStandings } from "@/lib/mock-data";
 
 export const Route = createFileRoute("/")({
   head: () => ({
