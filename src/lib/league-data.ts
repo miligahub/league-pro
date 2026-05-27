@@ -272,8 +272,8 @@ export const matchDetailQuery = (matchId: string) => ({
     if (!m) return null;
     const teamIds = [m.home_team_id, m.away_team_id].filter(Boolean);
     const { data: teamsData } = await db.from("teams").select("*").in("id", teamIds);
-    const teams = (teamsData ?? []).map(mapTeam);
-    const teamMap = new Map(teams.map((t) => [t.id, t]));
+    const teams: Team[] = (teamsData ?? []).map(mapTeam);
+    const teamMap = new Map<string, Team>(teams.map((t: Team) => [t.id, t] as const));
     const match = toMatch(m as RawMatch, teamMap);
     const events = await fetchEventsForMatch(matchId);
     const playerIds = Array.from(new Set(events.map((e) => e.player_id).filter((x): x is string => !!x)));
