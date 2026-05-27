@@ -52,7 +52,7 @@ function LeagueLayout() {
                 <Link
                   key={t.to}
                   to={t.to}
-                  params={{ slug }}
+                  params={{ slug } as any}
                   className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
                     active
                       ? "border-primary text-foreground"
