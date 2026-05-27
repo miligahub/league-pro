@@ -76,7 +76,7 @@ function Landing() {
                 <div className="flex-1 text-center text-xs text-muted-foreground tabular">cancha.app/liga/liga-norte/tabla</div>
               </div>
               <div className="p-4 md:p-6 bg-background">
-                <StandingsTable />
+                <StandingsTable rows={demoStandings} />
               </div>
             </div>
           </div>
