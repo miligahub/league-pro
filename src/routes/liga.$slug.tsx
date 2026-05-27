@@ -22,7 +22,7 @@ function LeagueLayout() {
 
   const league = data?.league;
   const tournament = data?.tournament;
-  const initials = (league?.name ?? slug).split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+  const initials = (league?.name ?? slug).split(/\s+/).map((w: string) => w[0]).join("").slice(0, 2).toUpperCase();
 
   if (!isLoading && !league) {
     return (
