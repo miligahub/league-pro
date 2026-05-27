@@ -6,13 +6,13 @@ export const Route = createFileRoute("/liga/$slug")({
   component: LeagueLayout,
 });
 
-const tabs = [
+const tabs: { to: any; label: string; exact?: boolean }[] = [
   { to: "/liga/$slug", label: "Resumen", exact: true },
   { to: "/liga/$slug/tabla", label: "Tabla" },
   { to: "/liga/$slug/calendario", label: "Calendario" },
   { to: "/liga/$slug/goleadores", label: "Goleadores" },
   { to: "/liga/$slug/equipos", label: "Equipos" },
-] as const;
+];
 
 function LeagueLayout() {
   const { slug } = Route.useParams();
