@@ -1,7 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Logo } from "@/components/brand/Logo";
 
-const nav: { to: any; label: string; icon: JSX.Element }[] = [
+const nav: { to: any; label: string; icon: React.ReactNode }[] = [
   { to: "/admin/dashboard", label: "Dashboard", icon: <Icon path="M3 12 12 3l9 9M5 10v10h14V10" /> },
   { to: "/admin/torneos", label: "Torneos", icon: <Icon path="M6 9H4.5a2.5 2.5 0 0 1 0-5H6m12 5h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 17h4M12 14v3M18 2H6v7a6 6 0 0 0 12 0z" /> },
   { to: "/admin/equipos", label: "Equipos", icon: <Icon path="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /> },
