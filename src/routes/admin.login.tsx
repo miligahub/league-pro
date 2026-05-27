@@ -1,12 +1,33 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
+import { useState, type FormEvent } from "react";
 import { Logo } from "@/components/brand/Logo";
+import { useAuth } from "@/hooks/useAuth";
 
-// Login lives outside the admin shell layout.
 export const Route = createFileRoute("/admin/login")({
   component: Login,
 });
 
 function Login() {
+  const { signIn } = useAuth();
+  const router = useRouter();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const onSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setLoading(true);
+    const { error } = await signIn(email, password);
+    setLoading(false);
+    if (error) {
+      setError("Credenciales inválidas. Verifica tu email y contraseña.");
+      return;
+    }
+    router.navigate({ to: "/admin/dashboard" });
+  };
+
   return (
     <div className="min-h-screen grid lg:grid-cols-2 bg-background">
       <div className="relative hidden lg:block border-r border-border overflow-hidden">
@@ -29,17 +50,38 @@ function Login() {
           <h1 className="font-display text-2xl font-semibold">Entra a tu liga</h1>
           <p className="text-sm text-muted-foreground mt-1">Administra tu temporada en un solo lugar.</p>
 
-          <form className="mt-8 space-y-4" onSubmit={(e) => { e.preventDefault(); window.location.href = "/admin/dashboard"; }}>
+          <form className="mt-8 space-y-4" onSubmit={onSubmit}>
             <div>
               <label className="text-xs font-medium text-muted-foreground">Email</label>
-              <input type="email" required defaultValue="demo@cancha.app" className="mt-1.5 w-full bg-input border border-border rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-ring/40 focus:border-primary" />
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="mt-1.5 w-full bg-input border border-border rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-ring/40 focus:border-primary"
+              />
             </div>
             <div>
               <label className="text-xs font-medium text-muted-foreground">Contraseña</label>
-              <input type="password" required defaultValue="demo1234" className="mt-1.5 w-full bg-input border border-border rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-ring/40 focus:border-primary" />
+              <input
+                type="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="mt-1.5 w-full bg-input border border-border rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-ring/40 focus:border-primary"
+              />
             </div>
-            <button className="w-full bg-primary text-primary-foreground font-medium py-2.5 rounded-lg hover:opacity-90 transition">
-              Entrar
+            {error && (
+              <div className="text-xs text-destructive bg-destructive/10 border border-destructive/30 rounded-md px-3 py-2">
+                {error}
+              </div>
+            )}
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full bg-primary text-primary-foreground font-medium py-2.5 rounded-lg hover:opacity-90 transition disabled:opacity-60"
+            >
+              {loading ? "Entrando…" : "Entrar"}
             </button>
           </form>
 
