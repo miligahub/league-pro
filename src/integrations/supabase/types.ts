@@ -278,6 +278,8 @@ export type Database = {
           id: string
           league_id: string
           name: string
+          playoff_slots: number
+          relegation_slots: number
           season: string | null
         }
         Insert: {
@@ -286,6 +288,8 @@ export type Database = {
           id?: string
           league_id: string
           name: string
+          playoff_slots?: number
+          relegation_slots?: number
           season?: string | null
         }
         Update: {
@@ -294,6 +298,8 @@ export type Database = {
           id?: string
           league_id?: string
           name?: string
+          playoff_slots?: number
+          relegation_slots?: number
           season?: string | null
         }
         Relationships: [
