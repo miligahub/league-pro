@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -284,6 +284,13 @@ function Partidos() {
                       {STATUSES.find((s) => s.value === m.status)?.label ?? m.status}
                     </span>
                     <div className="space-x-3 whitespace-nowrap">
+                      <Link
+                        to="/admin/partido/$id"
+                        params={{ id: m.id }}
+                        className="text-xs text-muted-foreground hover:text-primary"
+                      >
+                        Eventos
+                      </Link>
                       <button
                         onClick={() => openEdit(m)}
                         className="text-xs text-muted-foreground hover:text-primary"
