@@ -19,19 +19,15 @@ function Landing() {
       <header className="sticky top-0 z-40 backdrop-blur-xl bg-background/70 border-b border-border/60">
         <div className="mx-auto max-w-6xl px-6 h-16 flex items-center justify-between">
           <Logo />
-          <nav className="hidden md:flex items-center gap-8 text-sm text-muted-foreground">
-            <a href="#features" className="hover:text-foreground transition">Producto</a>
-            <a href="#demo" className="hover:text-foreground transition">Demo</a>
-            <Link to="/liga/$slug" params={{ slug: "demo" }} className="hover:text-foreground transition">Ligas</Link>
-          </nav>
-          <div className="flex items-center gap-2">
-            <Link to="/admin/login" className="text-sm text-muted-foreground hover:text-foreground px-3 py-2">Iniciar sesión</Link>
-            <Link to="/admin/login" className="text-sm font-medium bg-primary text-primary-foreground px-4 py-2 rounded-lg hover:opacity-90 transition">
-              Crear mi liga
-            </Link>
-          </div>
+          <Link
+            to="/admin/login"
+            className="text-sm font-medium text-foreground/90 hover:text-foreground border border-border/70 hover:border-border-strong bg-card/40 hover:bg-surface-elevated backdrop-blur px-4 py-2 rounded-lg transition"
+          >
+            Iniciar sesión
+          </Link>
         </div>
       </header>
+
 
       {/* HERO */}
       <section className="relative overflow-hidden border-b border-border/60">
