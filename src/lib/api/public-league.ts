@@ -28,6 +28,8 @@ export type TournamentRow = {
   name: string;
   season: string | null;
   active: boolean;
+  playoff_slots: number;
+  relegation_slots: number;
 };
 
 export type RawMatch = {
