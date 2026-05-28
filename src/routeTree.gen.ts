@@ -291,6 +291,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminPartidosRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/tarjetas': {
+      id: '/admin/tarjetas'
+      path: '/tarjetas'
+      fullPath: '/admin/tarjetas'
+      preLoaderRoute: typeof AdminTarjetasRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/login': {
       id: '/admin/login'
       path: '/login'
