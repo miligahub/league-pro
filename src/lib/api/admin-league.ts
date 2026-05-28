@@ -154,12 +154,17 @@ export type AdminTournament = {
   name: string;
   season: string | null;
   active: boolean;
+  playoff_slots: number;
+  relegation_slots: number;
 };
+
+const TOURNAMENT_COLS =
+  "id, league_id, name, season, active, playoff_slots, relegation_slots";
 
 export async function getAdminTournaments(leagueId: string): Promise<AdminTournament[]> {
   const { data, error } = await db
     .from("tournaments")
-    .select("id, league_id, name, season, active")
+    .select(TOURNAMENT_COLS)
     .eq("league_id", leagueId)
     .order("created_at", { ascending: false });
   if (error) throw error;
@@ -171,12 +176,34 @@ export async function getAdminActiveTournament(
 ): Promise<AdminTournament | null> {
   const { data, error } = await db
     .from("tournaments")
-    .select("id, league_id, name, season, active")
+    .select(TOURNAMENT_COLS)
     .eq("league_id", leagueId)
     .eq("active", true)
     .limit(1);
   if (error) throw error;
   return (data && data[0]) || null;
+}
+
+export type TournamentUpdate = Partial<{
+  name: string;
+  season: string | null;
+  active: boolean;
+  playoff_slots: number;
+  relegation_slots: number;
+}>;
+
+export async function updateTournament(
+  tournamentId: string,
+  payload: TournamentUpdate,
+): Promise<AdminTournament> {
+  const { data, error } = await db
+    .from("tournaments")
+    .update(payload)
+    .eq("id", tournamentId)
+    .select(TOURNAMENT_COLS)
+    .single();
+  if (error) throw error;
+  return data;
 }
 
 // ---------- Partidos ----------
