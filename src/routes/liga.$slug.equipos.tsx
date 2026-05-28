@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { leagueBundleQuery } from "@/lib/league-data";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -30,7 +30,12 @@ function Equipos() {
       ) : (
         <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
           {teams.map((t) => (
-            <div key={t.id} className="rounded-xl border border-border bg-card p-4 hover:bg-surface-elevated hover:border-border-strong transition">
+            <Link
+              key={t.id}
+              to="/liga/$slug/equipos/$teamId"
+              params={{ slug, teamId: t.id }}
+              className="rounded-xl border border-border bg-card p-4 hover:bg-surface-elevated hover:border-border-strong transition block focus:outline-none focus:ring-2 focus:ring-primary/40"
+            >
               <div
                 className="h-14 w-14 rounded-lg flex items-center justify-center font-display font-bold text-lg ring-1 ring-border"
                 style={{ background: `color-mix(in oklab, ${t.color} 18%, var(--surface))`, color: t.color }}
@@ -38,8 +43,8 @@ function Equipos() {
                 {t.short}
               </div>
               <div className="mt-3 font-medium">{t.name}</div>
-              <div className="text-xs text-muted-foreground mt-0.5">Equipo de la liga</div>
-            </div>
+              <div className="text-xs text-muted-foreground mt-0.5">Ver detalle →</div>
+            </Link>
           ))}
         </div>
       )}

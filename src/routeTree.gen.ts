@@ -27,6 +27,7 @@ import { Route as LigaSlugEquiposRouteImport } from './routes/liga.$slug.equipos
 import { Route as LigaSlugCalendarioRouteImport } from './routes/liga.$slug.calendario'
 import { Route as AdminPartidoIdRouteImport } from './routes/admin.partido.$id'
 import { Route as LigaSlugPartidoIdRouteImport } from './routes/liga.$slug.partido.$id'
+import { Route as LigaSlugEquiposTeamIdRouteImport } from './routes/liga.$slug.equipos.$teamId'
 
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
@@ -118,6 +119,11 @@ const LigaSlugPartidoIdRoute = LigaSlugPartidoIdRouteImport.update({
   path: '/partido/$id',
   getParentRoute: () => LigaSlugRoute,
 } as any)
+const LigaSlugEquiposTeamIdRoute = LigaSlugEquiposTeamIdRouteImport.update({
+  id: '/$teamId',
+  path: '/$teamId',
+  getParentRoute: () => LigaSlugEquiposRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -133,10 +139,11 @@ export interface FileRoutesByFullPath {
   '/liga/$slug': typeof LigaSlugRouteWithChildren
   '/admin/partido/$id': typeof AdminPartidoIdRoute
   '/liga/$slug/calendario': typeof LigaSlugCalendarioRoute
-  '/liga/$slug/equipos': typeof LigaSlugEquiposRoute
+  '/liga/$slug/equipos': typeof LigaSlugEquiposRouteWithChildren
   '/liga/$slug/goleadores': typeof LigaSlugGoleadoresRoute
   '/liga/$slug/tabla': typeof LigaSlugTablaRoute
   '/liga/$slug/': typeof LigaSlugIndexRoute
+  '/liga/$slug/equipos/$teamId': typeof LigaSlugEquiposTeamIdRoute
   '/liga/$slug/partido/$id': typeof LigaSlugPartidoIdRoute
 }
 export interface FileRoutesByTo {
@@ -152,10 +159,11 @@ export interface FileRoutesByTo {
   '/admin/torneos': typeof AdminTorneosRoute
   '/admin/partido/$id': typeof AdminPartidoIdRoute
   '/liga/$slug/calendario': typeof LigaSlugCalendarioRoute
-  '/liga/$slug/equipos': typeof LigaSlugEquiposRoute
+  '/liga/$slug/equipos': typeof LigaSlugEquiposRouteWithChildren
   '/liga/$slug/goleadores': typeof LigaSlugGoleadoresRoute
   '/liga/$slug/tabla': typeof LigaSlugTablaRoute
   '/liga/$slug': typeof LigaSlugIndexRoute
+  '/liga/$slug/equipos/$teamId': typeof LigaSlugEquiposTeamIdRoute
   '/liga/$slug/partido/$id': typeof LigaSlugPartidoIdRoute
 }
 export interface FileRoutesById {
@@ -173,10 +181,11 @@ export interface FileRoutesById {
   '/liga/$slug': typeof LigaSlugRouteWithChildren
   '/admin/partido/$id': typeof AdminPartidoIdRoute
   '/liga/$slug/calendario': typeof LigaSlugCalendarioRoute
-  '/liga/$slug/equipos': typeof LigaSlugEquiposRoute
+  '/liga/$slug/equipos': typeof LigaSlugEquiposRouteWithChildren
   '/liga/$slug/goleadores': typeof LigaSlugGoleadoresRoute
   '/liga/$slug/tabla': typeof LigaSlugTablaRoute
   '/liga/$slug/': typeof LigaSlugIndexRoute
+  '/liga/$slug/equipos/$teamId': typeof LigaSlugEquiposTeamIdRoute
   '/liga/$slug/partido/$id': typeof LigaSlugPartidoIdRoute
 }
 export interface FileRouteTypes {
@@ -199,6 +208,7 @@ export interface FileRouteTypes {
     | '/liga/$slug/goleadores'
     | '/liga/$slug/tabla'
     | '/liga/$slug/'
+    | '/liga/$slug/equipos/$teamId'
     | '/liga/$slug/partido/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -218,6 +228,7 @@ export interface FileRouteTypes {
     | '/liga/$slug/goleadores'
     | '/liga/$slug/tabla'
     | '/liga/$slug'
+    | '/liga/$slug/equipos/$teamId'
     | '/liga/$slug/partido/$id'
   id:
     | '__root__'
@@ -238,6 +249,7 @@ export interface FileRouteTypes {
     | '/liga/$slug/goleadores'
     | '/liga/$slug/tabla'
     | '/liga/$slug/'
+    | '/liga/$slug/equipos/$teamId'
     | '/liga/$slug/partido/$id'
   fileRoutesById: FileRoutesById
 }
@@ -289,13 +301,6 @@ declare module '@tanstack/react-router' {
       path: '/partidos'
       fullPath: '/admin/partidos'
       preLoaderRoute: typeof AdminPartidosRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/tarjetas': {
-      id: '/admin/tarjetas'
-      path: '/tarjetas'
-      fullPath: '/admin/tarjetas'
-      preLoaderRoute: typeof AdminTarjetasRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/login': {
@@ -382,6 +387,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LigaSlugPartidoIdRouteImport
       parentRoute: typeof LigaSlugRoute
     }
+    '/liga/$slug/equipos/$teamId': {
+      id: '/liga/$slug/equipos/$teamId'
+      path: '/$teamId'
+      fullPath: '/liga/$slug/equipos/$teamId'
+      preLoaderRoute: typeof LigaSlugEquiposTeamIdRouteImport
+      parentRoute: typeof LigaSlugEquiposRoute
+    }
   }
 }
 
@@ -411,9 +423,21 @@ const AdminRouteChildren: AdminRouteChildren = {
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
+interface LigaSlugEquiposRouteChildren {
+  LigaSlugEquiposTeamIdRoute: typeof LigaSlugEquiposTeamIdRoute
+}
+
+const LigaSlugEquiposRouteChildren: LigaSlugEquiposRouteChildren = {
+  LigaSlugEquiposTeamIdRoute: LigaSlugEquiposTeamIdRoute,
+}
+
+const LigaSlugEquiposRouteWithChildren = LigaSlugEquiposRoute._addFileChildren(
+  LigaSlugEquiposRouteChildren,
+)
+
 interface LigaSlugRouteChildren {
   LigaSlugCalendarioRoute: typeof LigaSlugCalendarioRoute
-  LigaSlugEquiposRoute: typeof LigaSlugEquiposRoute
+  LigaSlugEquiposRoute: typeof LigaSlugEquiposRouteWithChildren
   LigaSlugGoleadoresRoute: typeof LigaSlugGoleadoresRoute
   LigaSlugTablaRoute: typeof LigaSlugTablaRoute
   LigaSlugIndexRoute: typeof LigaSlugIndexRoute
@@ -422,7 +446,7 @@ interface LigaSlugRouteChildren {
 
 const LigaSlugRouteChildren: LigaSlugRouteChildren = {
   LigaSlugCalendarioRoute: LigaSlugCalendarioRoute,
-  LigaSlugEquiposRoute: LigaSlugEquiposRoute,
+  LigaSlugEquiposRoute: LigaSlugEquiposRouteWithChildren,
   LigaSlugGoleadoresRoute: LigaSlugGoleadoresRoute,
   LigaSlugTablaRoute: LigaSlugTablaRoute,
   LigaSlugIndexRoute: LigaSlugIndexRoute,

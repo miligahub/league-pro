@@ -360,3 +360,142 @@ export const matchDetailQuery = (matchId: string) => ({
   queryFn: () => loadMatchDetail(matchId),
   staleTime: 30_000,
 });
+
+// ---------- Team detail ----------
+
+export async function getTeamById(teamId: string): Promise<any | null> {
+  const { data, error } = await db.from("teams").select("*").eq("id", teamId).maybeSingle();
+  if (error) throw error;
+  return data ?? null;
+}
+
+export async function getTeamPlayers(teamId: string): Promise<PlayerRow[]> {
+  const { data, error } = await db
+    .from("players")
+    .select("*")
+    .eq("team_id", teamId)
+    .order("number", { ascending: true, nullsFirst: false });
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function getTeamMatchesRaw(teamId: string, tournamentId: string): Promise<RawMatch[]> {
+  const { data, error } = await db
+    .from("matches")
+    .select("*")
+    .eq("tournament_id", tournamentId)
+    .or(`home_team_id.eq.${teamId},away_team_id.eq.${teamId}`)
+    .order("match_date", { ascending: false });
+  if (error) throw error;
+  return data ?? [];
+}
+
+export type PlayerStats = {
+  goals: number;
+  yellow: number;
+  red: number;
+  fouls: number;
+};
+
+export async function getTeamPlayerStats(
+  teamId: string,
+  tournamentId: string,
+): Promise<Map<string, PlayerStats>> {
+  const matches = await getTournamentMatches(tournamentId);
+  const ids = matches.map((m) => m.id);
+  const stats = new Map<string, PlayerStats>();
+  if (!ids.length) return stats;
+  const { data, error } = await db
+    .from("match_events")
+    .select("type, player_id, team_id, match_id")
+    .in("match_id", ids)
+    .eq("team_id", teamId);
+  if (error) throw error;
+  for (const ev of (data ?? []) as EventRow[]) {
+    if (!ev.player_id) continue;
+    const s = stats.get(ev.player_id) ?? { goals: 0, yellow: 0, red: 0, fouls: 0 };
+    if (ev.type === "goal") s.goals++;
+    else if (ev.type === "yellow_card") s.yellow++;
+    else if (ev.type === "red_card") s.red++;
+    else if (ev.type === "foul") s.fouls++;
+    stats.set(ev.player_id, s);
+  }
+  return stats;
+}
+
+export type TeamDetailBundle = {
+  league: LeagueRow;
+  tournament: TournamentRow | null;
+  team: any;
+  teamModel: Team | null;
+  players: PlayerRow[];
+  rawMatches: RawMatch[];
+  teamMatches: Match[];
+  standing: StandingRow | null;
+  standingPosition: number | null;
+  playerStats: Map<string, PlayerStats>;
+  belongsToLeague: boolean;
+  notFound: boolean;
+};
+
+export async function loadTeamDetail(
+  slug: string,
+  teamId: string,
+): Promise<TeamDetailBundle | null> {
+  const league = await getLeagueBySlug(slug);
+  if (!league) return null;
+  const team = await getTeamById(teamId);
+  if (!team) {
+    return {
+      league, tournament: null, team: null, teamModel: null,
+      players: [], rawMatches: [], teamMatches: [],
+      standing: null, standingPosition: null,
+      playerStats: new Map(), belongsToLeague: false, notFound: true,
+    };
+  }
+  if (team.league_id !== league.id) {
+    return {
+      league, tournament: null, team, teamModel: mapTeam(team),
+      players: [], rawMatches: [], teamMatches: [],
+      standing: null, standingPosition: null,
+      playerStats: new Map(), belongsToLeague: false, notFound: false,
+    };
+  }
+
+  const [tournament, allTeams, players] = await Promise.all([
+    getActiveTournament(league.id),
+    getLeagueTeams(league.id),
+    getTeamPlayers(teamId),
+  ]);
+
+  const teamMap = new Map(allTeams.map((t) => [t.id, t]));
+  const rawMatches = tournament ? await getTournamentMatches(tournament.id) : [];
+  const teamRawMatches = rawMatches.filter(
+    (m) => m.home_team_id === teamId || m.away_team_id === teamId,
+  );
+  const teamMatches = teamRawMatches
+    .map((r) => toMatch(r, teamMap))
+    .filter((m): m is Match => !!m);
+
+  const standings = getStandings(allTeams, rawMatches);
+  const idx = standings.findIndex((s) => s.team.id === teamId);
+  const standing = idx >= 0 ? standings[idx] : null;
+  const standingPosition = idx >= 0 ? idx + 1 : null;
+
+  const playerStats = tournament
+    ? await getTeamPlayerStats(teamId, tournament.id)
+    : new Map<string, PlayerStats>();
+
+  return {
+    league, tournament, team, teamModel: mapTeam(team),
+    players, rawMatches: teamRawMatches, teamMatches,
+    standing, standingPosition, playerStats,
+    belongsToLeague: true, notFound: false,
+  };
+}
+
+export const teamDetailQuery = (slug: string, teamId: string) => ({
+  queryKey: ["team-detail", slug, teamId] as const,
+  queryFn: () => loadTeamDetail(slug, teamId),
+  staleTime: 30_000,
+});
