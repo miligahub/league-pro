@@ -1,6 +1,6 @@
 import { createFileRoute, Outlet, useRouter, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { AdminSidebar } from "@/components/admin/AdminShell";
+import { AdminSidebar, AdminLayoutProvider } from "@/components/admin/AdminShell";
 import { useAuth } from "@/hooks/useAuth";
 
 export const Route = createFileRoute("/admin")({
@@ -40,11 +40,13 @@ function AdminLayout() {
   }
 
   return (
-    <div className="min-h-screen flex bg-background">
-      <AdminSidebar />
-      <div className="flex-1 min-w-0 flex flex-col">
-        <Outlet />
+    <AdminLayoutProvider>
+      <div className="min-h-screen flex bg-background">
+        <AdminSidebar />
+        <div className="flex-1 min-w-0 flex flex-col">
+          <Outlet />
+        </div>
       </div>
-    </div>
+    </AdminLayoutProvider>
   );
 }
