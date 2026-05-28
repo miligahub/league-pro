@@ -145,3 +145,112 @@ export async function deletePlayer(playerId: string): Promise<void> {
 
 export const adminTeamsKey = (leagueId: string) => ["admin-teams", leagueId] as const;
 export const adminPlayersKey = (leagueId: string) => ["admin-players", leagueId] as const;
+
+// ---------- Torneos ----------
+
+export type AdminTournament = {
+  id: string;
+  league_id: string;
+  name: string;
+  season: string | null;
+  active: boolean;
+};
+
+export async function getAdminTournaments(leagueId: string): Promise<AdminTournament[]> {
+  const { data, error } = await db
+    .from("tournaments")
+    .select("id, league_id, name, season, active")
+    .eq("league_id", leagueId)
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function getAdminActiveTournament(
+  leagueId: string,
+): Promise<AdminTournament | null> {
+  const { data, error } = await db
+    .from("tournaments")
+    .select("id, league_id, name, season, active")
+    .eq("league_id", leagueId)
+    .eq("active", true)
+    .limit(1);
+  if (error) throw error;
+  return (data && data[0]) || null;
+}
+
+// ---------- Partidos ----------
+
+export type MatchStatus = "scheduled" | "live" | "finished" | "postponed";
+
+export type AdminMatch = {
+  id: string;
+  tournament_id: string;
+  home_team_id: string | null;
+  away_team_id: string | null;
+  match_date: string | null;
+  status: MatchStatus;
+  home_score: number;
+  away_score: number;
+  jornada: number | null;
+  venue: string | null;
+};
+
+export type MatchInput = {
+  tournament_id: string;
+  home_team_id: string;
+  away_team_id: string;
+  match_date: string; // ISO
+  status: MatchStatus;
+  home_score: number;
+  away_score: number;
+  jornada: number | null;
+  venue: string | null;
+};
+
+export type MatchUpdate = Partial<Omit<MatchInput, "tournament_id">>;
+
+const MATCH_COLS =
+  "id, tournament_id, home_team_id, away_team_id, match_date, status, home_score, away_score, jornada, venue";
+
+export async function getAdminMatches(tournamentId: string): Promise<AdminMatch[]> {
+  const { data, error } = await db
+    .from("matches")
+    .select(MATCH_COLS)
+    .eq("tournament_id", tournamentId)
+    .order("jornada", { ascending: true, nullsFirst: false })
+    .order("match_date", { ascending: true });
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function createMatch(payload: MatchInput): Promise<AdminMatch> {
+  const { data, error } = await db.from("matches").insert(payload).select(MATCH_COLS).single();
+  if (error) throw error;
+  return data;
+}
+
+export async function updateMatch(matchId: string, payload: MatchUpdate): Promise<AdminMatch> {
+  const { data, error } = await db
+    .from("matches")
+    .update(payload)
+    .eq("id", matchId)
+    .select(MATCH_COLS)
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function deleteMatch(matchId: string): Promise<void> {
+  const { error } = await db.from("matches").delete().eq("id", matchId);
+  if (error) throw error;
+}
+
+// ---------- Query keys (extras) ----------
+
+export const adminTournamentsKey = (leagueId: string) =>
+  ["admin-tournaments", leagueId] as const;
+export const adminActiveTournamentKey = (leagueId: string) =>
+  ["admin-active-tournament", leagueId] as const;
+export const adminMatchesKey = (tournamentId: string) =>
+  ["admin-matches", tournamentId] as const;
