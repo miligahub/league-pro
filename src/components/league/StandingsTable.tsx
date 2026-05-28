@@ -1,7 +1,21 @@
 import { computeStanding, type StandingRow } from "@/lib/mock-data";
 import { TeamBadge } from "./TeamBadge";
+import {
+  DEFAULT_ZONE_CONFIG,
+  getZoneForPosition,
+  zoneClassName,
+  type ZoneConfig,
+} from "@/lib/standings-zones";
 
-export function StandingsTable({ compact = false, rows: rowsInput }: { compact?: boolean; rows: StandingRow[] }) {
+export function StandingsTable({
+  compact = false,
+  rows: rowsInput,
+  zones = DEFAULT_ZONE_CONFIG,
+}: {
+  compact?: boolean;
+  rows: StandingRow[];
+  zones?: ZoneConfig;
+}) {
   const rows = rowsInput.map(computeStanding).sort((a, b) => b.pts - a.pts || b.dg - a.dg || b.gf - a.gf);
 
   if (!rows.length) {
@@ -33,7 +47,7 @@ export function StandingsTable({ compact = false, rows: rowsInput }: { compact?:
         </thead>
         <tbody>
           {rows.map((r, i) => {
-            const zone = i < 4 ? "bg-primary" : i >= rows.length - 2 ? "bg-destructive/70" : "bg-transparent";
+            const zone = zoneClassName(getZoneForPosition(i, rows.length, zones));
             return (
               <tr key={r.team.id} className="border-b border-border/60 last:border-0 hover:bg-surface-elevated/60 transition-colors">
                 <td className="py-3 pl-4 pr-2">
