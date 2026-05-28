@@ -10,6 +10,7 @@ const nav: { to: any; label: string; icon: React.ReactNode }[] = [
   { to: "/admin/jugadores", label: "Jugadores", icon: <Icon path="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" /> },
   { to: "/admin/jornadas", label: "Jornadas", icon: <Icon path="M3 4h18v18H3zM3 10h18M8 2v4M16 2v4" /> },
   { to: "/admin/partidos", label: "Partidos", icon: <Icon path="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 3v18M3 12h18" /> },
+  { to: "/admin/tarjetas", label: "Tarjetas", icon: <Icon path="M7 3h8a2 2 0 0 1 2 2v16l-6-3-6 3V5a2 2 0 0 1 2-2z" /> },
 ];
 
 function Icon({ path }: { path: string }) {
