@@ -13,6 +13,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as LigaSlugRouteImport } from './routes/liga.$slug'
 import { Route as AdminTorneosRouteImport } from './routes/admin.torneos'
+import { Route as AdminTarjetasRouteImport } from './routes/admin.tarjetas'
 import { Route as AdminPartidosRouteImport } from './routes/admin.partidos'
 import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as AdminJugadoresRouteImport } from './routes/admin.jugadores'
@@ -45,6 +46,11 @@ const LigaSlugRoute = LigaSlugRouteImport.update({
 const AdminTorneosRoute = AdminTorneosRouteImport.update({
   id: '/torneos',
   path: '/torneos',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminTarjetasRoute = AdminTarjetasRouteImport.update({
+  id: '/tarjetas',
+  path: '/tarjetas',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminPartidosRoute = AdminPartidosRouteImport.update({
@@ -122,6 +128,7 @@ export interface FileRoutesByFullPath {
   '/admin/jugadores': typeof AdminJugadoresRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/partidos': typeof AdminPartidosRoute
+  '/admin/tarjetas': typeof AdminTarjetasRoute
   '/admin/torneos': typeof AdminTorneosRoute
   '/liga/$slug': typeof LigaSlugRouteWithChildren
   '/admin/partido/$id': typeof AdminPartidoIdRoute
@@ -141,6 +148,7 @@ export interface FileRoutesByTo {
   '/admin/jugadores': typeof AdminJugadoresRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/partidos': typeof AdminPartidosRoute
+  '/admin/tarjetas': typeof AdminTarjetasRoute
   '/admin/torneos': typeof AdminTorneosRoute
   '/admin/partido/$id': typeof AdminPartidoIdRoute
   '/liga/$slug/calendario': typeof LigaSlugCalendarioRoute
@@ -160,6 +168,7 @@ export interface FileRoutesById {
   '/admin/jugadores': typeof AdminJugadoresRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/partidos': typeof AdminPartidosRoute
+  '/admin/tarjetas': typeof AdminTarjetasRoute
   '/admin/torneos': typeof AdminTorneosRoute
   '/liga/$slug': typeof LigaSlugRouteWithChildren
   '/admin/partido/$id': typeof AdminPartidoIdRoute
@@ -181,6 +190,7 @@ export interface FileRouteTypes {
     | '/admin/jugadores'
     | '/admin/login'
     | '/admin/partidos'
+    | '/admin/tarjetas'
     | '/admin/torneos'
     | '/liga/$slug'
     | '/admin/partido/$id'
@@ -200,6 +210,7 @@ export interface FileRouteTypes {
     | '/admin/jugadores'
     | '/admin/login'
     | '/admin/partidos'
+    | '/admin/tarjetas'
     | '/admin/torneos'
     | '/admin/partido/$id'
     | '/liga/$slug/calendario'
@@ -218,6 +229,7 @@ export interface FileRouteTypes {
     | '/admin/jugadores'
     | '/admin/login'
     | '/admin/partidos'
+    | '/admin/tarjetas'
     | '/admin/torneos'
     | '/liga/$slug'
     | '/admin/partido/$id'
@@ -263,6 +275,13 @@ declare module '@tanstack/react-router' {
       path: '/torneos'
       fullPath: '/admin/torneos'
       preLoaderRoute: typeof AdminTorneosRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/tarjetas': {
+      id: '/admin/tarjetas'
+      path: '/tarjetas'
+      fullPath: '/admin/tarjetas'
+      preLoaderRoute: typeof AdminTarjetasRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/partidos': {
@@ -366,6 +385,7 @@ interface AdminRouteChildren {
   AdminJugadoresRoute: typeof AdminJugadoresRoute
   AdminLoginRoute: typeof AdminLoginRoute
   AdminPartidosRoute: typeof AdminPartidosRoute
+  AdminTarjetasRoute: typeof AdminTarjetasRoute
   AdminTorneosRoute: typeof AdminTorneosRoute
   AdminPartidoIdRoute: typeof AdminPartidoIdRoute
 }
@@ -377,6 +397,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminJugadoresRoute: AdminJugadoresRoute,
   AdminLoginRoute: AdminLoginRoute,
   AdminPartidosRoute: AdminPartidosRoute,
+  AdminTarjetasRoute: AdminTarjetasRoute,
   AdminTorneosRoute: AdminTorneosRoute,
   AdminPartidoIdRoute: AdminPartidoIdRoute,
 }
@@ -413,3 +434,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
