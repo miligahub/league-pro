@@ -5,16 +5,21 @@ import { Logo } from "@/components/brand/Logo";
 import { useAuth } from "@/hooks/useAuth";
 
 function BackHomeLink({ className = "" }: { className?: string }) {
+  // Usamos <a href="/"> en lugar de <Link> a propósito: si el usuario ya está
+  // autenticado, el useEffect de AdminLayout redirige /admin/login → /admin/dashboard
+  // y eso cancela la navegación del router hacia "/". Una navegación full-page
+  // evita esa carrera y siempre lleva al home.
   return (
-    <Link
-      to="/"
+    <a
+      href="/"
       className={`inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors ${className}`}
     >
       <ArrowLeft className="h-3.5 w-3.5" />
       Volver al inicio
-    </Link>
+    </a>
   );
 }
+
 
 export const Route = createFileRoute("/admin/login")({
   component: Login,
