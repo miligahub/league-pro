@@ -48,8 +48,9 @@ export type EventRow = {
   match_id: string;
   player_id: string | null;
   team_id: string | null;
-  type: "goal" | "yellow_card" | "red_card";
+  type: "goal" | "yellow_card" | "red_card" | "foul";
   minute: number | null;
+  description?: string | null;
 };
 
 export type PlayerRow = {
@@ -154,7 +155,7 @@ export async function getMatchById(matchId: string): Promise<RawMatch | null> {
 export async function getMatchEvents(matchId: string): Promise<EventRow[]> {
   const { data, error } = await db
     .from("match_events")
-    .select("*")
+    .select("id, match_id, player_id, team_id, type, minute, description")
     .eq("match_id", matchId)
     .order("minute", { ascending: true, nullsFirst: false });
   if (error) throw error;
