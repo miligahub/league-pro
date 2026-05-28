@@ -47,7 +47,10 @@ function Login() {
         <div className="absolute inset-0 pitch-grid opacity-50" />
         <div className="absolute inset-0 bg-gradient-to-br from-primary/15 via-transparent to-transparent" />
         <div className="relative h-full flex flex-col justify-between p-12">
-          <Logo />
+          <div className="flex flex-col gap-3">
+            <Logo />
+            <BackHomeLink />
+          </div>
           <div>
             <div className="font-display text-3xl font-semibold leading-tight max-w-md">
               "Llevamos 4 temporadas. Es la primera vez que mi liga se siente <span className="text-primary">profesional</span>."
@@ -59,7 +62,10 @@ function Login() {
 
       <div className="flex items-center justify-center p-6">
         <div className="w-full max-w-sm">
-          <div className="lg:hidden mb-8"><Logo /></div>
+          <div className="lg:hidden mb-8 flex items-center justify-between">
+            <Logo />
+            <BackHomeLink />
+          </div>
           <h1 className="font-display text-2xl font-semibold">Entra a tu liga</h1>
           <p className="text-sm text-muted-foreground mt-1">Administra tu temporada en un solo lugar.</p>
 
