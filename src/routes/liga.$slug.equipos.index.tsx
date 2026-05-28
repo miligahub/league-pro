@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { leagueBundleQuery } from "@/lib/league-data";
 import { Skeleton } from "@/components/ui/skeleton";
 
-export const Route = createFileRoute("/liga/$slug/equipos")({
+export const Route = createFileRoute("/liga/$slug/equipos/")({
   component: Equipos,
 });
 
