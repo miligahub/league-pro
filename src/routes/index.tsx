@@ -6,7 +6,7 @@ import { standings as demoStandings } from "@/lib/mock-data";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Cancha — Tu liga, como una profesional" },
+      { title: "MiLiga — Tu liga, como una profesional" },
       { name: "description", content: "Resultados, estadísticas y tablas en tiempo real para ligas de fútbol amateur." },
     ],
   }),
@@ -73,7 +73,7 @@ function Landing() {
                   <div className="h-2.5 w-2.5 rounded-full bg-warning/60" />
                   <div className="h-2.5 w-2.5 rounded-full bg-primary/60" />
                 </div>
-                <div className="flex-1 text-center text-xs text-muted-foreground tabular">cancha.app/liga/liga-norte/tabla</div>
+                <div className="flex-1 text-center text-xs text-muted-foreground tabular">miliga.app/liga/liga-norte/tabla</div>
               </div>
               <div className="p-4 md:p-6 bg-background">
                 <StandingsTable rows={demoStandings} />
@@ -126,7 +126,7 @@ function Landing() {
       <footer className="border-t border-border/60">
         <div className="mx-auto max-w-6xl px-6 py-10 flex flex-wrap items-center justify-between gap-4 text-sm text-muted-foreground">
           <Logo />
-          <div>© 2026 Cancha. Hecho para el fútbol amateur.</div>
+          <div>© 2026 MiLiga. Hecho para el fútbol amateur.</div>
         </div>
       </footer>
     </div>
