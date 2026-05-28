@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { leagueBundleQuery } from "@/lib/league-data";
 import { Skeleton } from "@/components/ui/skeleton";
