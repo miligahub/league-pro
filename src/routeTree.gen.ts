@@ -58,11 +58,6 @@ const AdminPartidosRoute = AdminPartidosRouteImport.update({
   path: '/partidos',
   getParentRoute: () => AdminRoute,
 } as any)
-const AdminTarjetasRoute = AdminTarjetasRouteImport.update({
-  id: '/tarjetas',
-  path: '/tarjetas',
-  getParentRoute: () => AdminRoute,
-} as any)
 const AdminLoginRoute = AdminLoginRouteImport.update({
   id: '/login',
   path: '/login',
