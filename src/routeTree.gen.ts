@@ -28,6 +28,7 @@ import { Route as LigaSlugCalendarioRouteImport } from './routes/liga.$slug.cale
 import { Route as AdminPartidoIdRouteImport } from './routes/admin.partido.$id'
 import { Route as LigaSlugPartidoIdRouteImport } from './routes/liga.$slug.partido.$id'
 import { Route as LigaSlugEquiposTeamIdRouteImport } from './routes/liga.$slug.equipos.$teamId'
+import { Route as LigaSlugEquiposTeamIdRouteImport } from './routes/liga.$slug.equipos.$teamId'
 
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
