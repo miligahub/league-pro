@@ -15,7 +15,6 @@ import { Route as LigaSlugRouteImport } from './routes/liga.$slug'
 import { Route as AdminTorneosRouteImport } from './routes/admin.torneos'
 import { Route as AdminTarjetasRouteImport } from './routes/admin.tarjetas'
 import { Route as AdminPartidosRouteImport } from './routes/admin.partidos'
-import { Route as AdminTarjetasRouteImport } from './routes/admin.tarjetas'
 import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as AdminJugadoresRouteImport } from './routes/admin.jugadores'
 import { Route as AdminJornadasRouteImport } from './routes/admin.jornadas'
@@ -57,6 +56,11 @@ const AdminTarjetasRoute = AdminTarjetasRouteImport.update({
 const AdminPartidosRoute = AdminPartidosRouteImport.update({
   id: '/partidos',
   path: '/partidos',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminTarjetasRoute = AdminTarjetasRouteImport.update({
+  id: '/tarjetas',
+  path: '/tarjetas',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminLoginRoute = AdminLoginRouteImport.update({
