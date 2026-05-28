@@ -76,27 +76,33 @@ export type Database = {
       match_events: {
         Row: {
           created_at: string
+          description: string | null
           id: string
           match_id: string
           minute: number | null
+          notes: string | null
           player_id: string | null
           team_id: string | null
           type: string
         }
         Insert: {
           created_at?: string
+          description?: string | null
           id?: string
           match_id: string
           minute?: number | null
+          notes?: string | null
           player_id?: string | null
           team_id?: string | null
           type: string
         }
         Update: {
           created_at?: string
+          description?: string | null
           id?: string
           match_id?: string
           minute?: number | null
+          notes?: string | null
           player_id?: string | null
           team_id?: string | null
           type?: string
@@ -305,6 +311,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      sync_match_scores: { Args: { p_match_id: string }; Returns: undefined }
       user_has_league_access: {
         Args: { target_league_id: string }
         Returns: boolean
