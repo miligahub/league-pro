@@ -49,7 +49,7 @@ function LeagueHome() {
         <section>
           <SectionTitle title="Tabla general" to={`/liga/${slug}/tabla`} />
           <div className="mt-4">
-            {isLoading ? <Skeleton className="h-72 rounded-xl" /> : <StandingsTable compact rows={data?.standings ?? []} />}
+            {isLoading ? <Skeleton className="h-72 rounded-xl" /> : <StandingsTable compact rows={data?.standings ?? []} zones={data?.tournament ? { playoffSlots: data.tournament.playoff_slots ?? 4, relegationSlots: data.tournament.relegation_slots ?? 0 } : undefined} />}
           </div>
         </section>
 
