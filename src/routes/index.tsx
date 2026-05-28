@@ -50,13 +50,11 @@ function Landing() {
               ligas locales de fútbol amateur. Sin Excel, sin grupos de WhatsApp.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link to="/admin/login" className="bg-primary text-primary-foreground font-medium px-5 py-3 rounded-lg hover:opacity-90 transition glow-primary">
-                Crear mi liga →
-              </Link>
               <Link to="/liga/$slug" params={{ slug: "demo" }} className="border border-border-strong bg-card/50 backdrop-blur font-medium px-5 py-3 rounded-lg hover:bg-surface-elevated transition">
                 Ver demo
               </Link>
             </div>
+
           </div>
 
           {/* Mockup */}
