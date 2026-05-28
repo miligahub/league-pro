@@ -254,3 +254,86 @@ export const adminActiveTournamentKey = (leagueId: string) =>
   ["admin-active-tournament", leagueId] as const;
 export const adminMatchesKey = (tournamentId: string) =>
   ["admin-matches", tournamentId] as const;
+
+// ---------- Eventos de partido ----------
+
+export type MatchEventType = "goal" | "yellow_card" | "red_card" | "foul";
+
+export type AdminMatchEvent = {
+  id: string;
+  match_id: string;
+  player_id: string | null;
+  team_id: string | null;
+  type: MatchEventType;
+  minute: number | null;
+  description: string | null;
+  notes: string | null;
+};
+
+export type MatchEventInput = {
+  match_id: string;
+  team_id: string;
+  player_id: string | null;
+  type: MatchEventType;
+  minute: number;
+  description?: string | null;
+  notes?: string | null;
+};
+
+export type MatchEventUpdate = Partial<Omit<MatchEventInput, "match_id">>;
+
+const EVENT_COLS =
+  "id, match_id, player_id, team_id, type, minute, description, notes";
+
+export async function getMatchEvents(matchId: string): Promise<AdminMatchEvent[]> {
+  const { data, error } = await db
+    .from("match_events")
+    .select(EVENT_COLS)
+    .eq("match_id", matchId)
+    .order("minute", { ascending: true, nullsFirst: false });
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function getAdminMatchById(matchId: string): Promise<AdminMatch | null> {
+  const { data, error } = await db
+    .from("matches")
+    .select(MATCH_COLS)
+    .eq("id", matchId)
+    .maybeSingle();
+  if (error) throw error;
+  return data ?? null;
+}
+
+export async function createMatchEvent(payload: MatchEventInput): Promise<AdminMatchEvent> {
+  const { data, error } = await db
+    .from("match_events")
+    .insert(payload)
+    .select(EVENT_COLS)
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function updateMatchEvent(
+  eventId: string,
+  payload: MatchEventUpdate,
+): Promise<AdminMatchEvent> {
+  const { data, error } = await db
+    .from("match_events")
+    .update(payload)
+    .eq("id", eventId)
+    .select(EVENT_COLS)
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function deleteMatchEvent(eventId: string): Promise<void> {
+  const { error } = await db.from("match_events").delete().eq("id", eventId);
+  if (error) throw error;
+}
+
+export const adminMatchKey = (matchId: string) => ["admin-match", matchId] as const;
+export const adminMatchEventsKey = (matchId: string) =>
+  ["admin-match-events", matchId] as const;

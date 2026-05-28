@@ -24,6 +24,7 @@ import { Route as LigaSlugTablaRouteImport } from './routes/liga.$slug.tabla'
 import { Route as LigaSlugGoleadoresRouteImport } from './routes/liga.$slug.goleadores'
 import { Route as LigaSlugEquiposRouteImport } from './routes/liga.$slug.equipos'
 import { Route as LigaSlugCalendarioRouteImport } from './routes/liga.$slug.calendario'
+import { Route as AdminPartidoIdRouteImport } from './routes/admin.partido.$id'
 import { Route as LigaSlugPartidoIdRouteImport } from './routes/liga.$slug.partido.$id'
 
 const AdminRoute = AdminRouteImport.update({
@@ -101,6 +102,11 @@ const LigaSlugCalendarioRoute = LigaSlugCalendarioRouteImport.update({
   path: '/calendario',
   getParentRoute: () => LigaSlugRoute,
 } as any)
+const AdminPartidoIdRoute = AdminPartidoIdRouteImport.update({
+  id: '/partido/$id',
+  path: '/partido/$id',
+  getParentRoute: () => AdminRoute,
+} as any)
 const LigaSlugPartidoIdRoute = LigaSlugPartidoIdRouteImport.update({
   id: '/partido/$id',
   path: '/partido/$id',
@@ -118,6 +124,7 @@ export interface FileRoutesByFullPath {
   '/admin/partidos': typeof AdminPartidosRoute
   '/admin/torneos': typeof AdminTorneosRoute
   '/liga/$slug': typeof LigaSlugRouteWithChildren
+  '/admin/partido/$id': typeof AdminPartidoIdRoute
   '/liga/$slug/calendario': typeof LigaSlugCalendarioRoute
   '/liga/$slug/equipos': typeof LigaSlugEquiposRoute
   '/liga/$slug/goleadores': typeof LigaSlugGoleadoresRoute
@@ -135,6 +142,7 @@ export interface FileRoutesByTo {
   '/admin/login': typeof AdminLoginRoute
   '/admin/partidos': typeof AdminPartidosRoute
   '/admin/torneos': typeof AdminTorneosRoute
+  '/admin/partido/$id': typeof AdminPartidoIdRoute
   '/liga/$slug/calendario': typeof LigaSlugCalendarioRoute
   '/liga/$slug/equipos': typeof LigaSlugEquiposRoute
   '/liga/$slug/goleadores': typeof LigaSlugGoleadoresRoute
@@ -154,6 +162,7 @@ export interface FileRoutesById {
   '/admin/partidos': typeof AdminPartidosRoute
   '/admin/torneos': typeof AdminTorneosRoute
   '/liga/$slug': typeof LigaSlugRouteWithChildren
+  '/admin/partido/$id': typeof AdminPartidoIdRoute
   '/liga/$slug/calendario': typeof LigaSlugCalendarioRoute
   '/liga/$slug/equipos': typeof LigaSlugEquiposRoute
   '/liga/$slug/goleadores': typeof LigaSlugGoleadoresRoute
@@ -174,6 +183,7 @@ export interface FileRouteTypes {
     | '/admin/partidos'
     | '/admin/torneos'
     | '/liga/$slug'
+    | '/admin/partido/$id'
     | '/liga/$slug/calendario'
     | '/liga/$slug/equipos'
     | '/liga/$slug/goleadores'
@@ -191,6 +201,7 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/admin/partidos'
     | '/admin/torneos'
+    | '/admin/partido/$id'
     | '/liga/$slug/calendario'
     | '/liga/$slug/equipos'
     | '/liga/$slug/goleadores'
@@ -209,6 +220,7 @@ export interface FileRouteTypes {
     | '/admin/partidos'
     | '/admin/torneos'
     | '/liga/$slug'
+    | '/admin/partido/$id'
     | '/liga/$slug/calendario'
     | '/liga/$slug/equipos'
     | '/liga/$slug/goleadores'
@@ -330,6 +342,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LigaSlugCalendarioRouteImport
       parentRoute: typeof LigaSlugRoute
     }
+    '/admin/partido/$id': {
+      id: '/admin/partido/$id'
+      path: '/partido/$id'
+      fullPath: '/admin/partido/$id'
+      preLoaderRoute: typeof AdminPartidoIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/liga/$slug/partido/$id': {
       id: '/liga/$slug/partido/$id'
       path: '/partido/$id'
@@ -348,6 +367,7 @@ interface AdminRouteChildren {
   AdminLoginRoute: typeof AdminLoginRoute
   AdminPartidosRoute: typeof AdminPartidosRoute
   AdminTorneosRoute: typeof AdminTorneosRoute
+  AdminPartidoIdRoute: typeof AdminPartidoIdRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
@@ -358,6 +378,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminLoginRoute: AdminLoginRoute,
   AdminPartidosRoute: AdminPartidosRoute,
   AdminTorneosRoute: AdminTorneosRoute,
+  AdminPartidoIdRoute: AdminPartidoIdRoute,
 }
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
