@@ -11,7 +11,7 @@ export function Logo({ to = "/" }: { to?: string }) {
         </svg>
       </div>
       <span className="font-display font-semibold tracking-tight text-foreground">
-        Cancha<span className="text-primary">.</span>
+        Mi<span className="text-primary">Liga</span>
       </span>
     </Link>
   );
