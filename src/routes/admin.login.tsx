@@ -1,7 +1,20 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
+import { ArrowLeft } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { useAuth } from "@/hooks/useAuth";
+
+function BackHomeLink({ className = "" }: { className?: string }) {
+  return (
+    <Link
+      to="/"
+      className={`inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors ${className}`}
+    >
+      <ArrowLeft className="h-3.5 w-3.5" />
+      Volver al inicio
+    </Link>
+  );
+}
 
 export const Route = createFileRoute("/admin/login")({
   component: Login,
