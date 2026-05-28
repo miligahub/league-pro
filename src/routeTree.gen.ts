@@ -120,11 +120,6 @@ const LigaSlugPartidoIdRoute = LigaSlugPartidoIdRouteImport.update({
   getParentRoute: () => LigaSlugRoute,
 } as any)
 const LigaSlugEquiposTeamIdRoute = LigaSlugEquiposTeamIdRouteImport.update({
-  id: '/equipos/$teamId',
-  path: '/equipos/$teamId',
-  getParentRoute: () => LigaSlugRoute,
-} as any)
-const LigaSlugEquiposTeamIdRoute = LigaSlugEquiposTeamIdRouteImport.update({
   id: '/$teamId',
   path: '/$teamId',
   getParentRoute: () => LigaSlugEquiposRoute,
